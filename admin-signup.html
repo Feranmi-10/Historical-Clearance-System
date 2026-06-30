@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Admin Signup - Historical Clearance System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">HC</div>
+      <div>
+        <h1>Private Department Admin Signup</h1>
+        <p>Authorized clearance officers only</p>
+      </div>
+    </div>
+    <nav class="top-actions">
+      <a class="btn ghost" href="index.html">Home</a>
+      <a class="btn ghost" href="index.html?admin=1">Admin Login</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="auth-layout">
+      <div class="hero-card auth-info-card">
+        <span class="eyebrow">Restricted Access</span>
+        <h2>Create a department admin account.</h2>
+        <p>This page is separate from student registration. Only authorized staff with the private invite code should create admin accounts.</p>
+        <div class="demo-box real-box">
+          <b>Departmental Role Control</b>
+          <p>Each admin is assigned to one department such as Bursary, Library, Department, Student Affairs, or Exams and Records.</p>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <form id="adminSignupForm" class="form auth-form">
+          <h3>Admin Registration</h3>
+          <label>Full Name<input type="text" id="adminName" required placeholder="Bursary Officer" /></label>
+          <label>Staff ID<input type="text" id="adminStaffId" required placeholder="STAFF/001" /></label>
+          <label>Email<input type="email" id="adminEmail" required placeholder="admin@example.com" /></label>
+          <label>Admin Department
+            <select id="adminDepartment" required>
+              <option value="Bursary">Bursary</option>
+              <option value="Library">Library</option>
+              <option value="Department">Academic Department</option>
+              <option value="Student Affairs">Student Affairs</option>
+              <option value="Exams and Records">Exams and Records</option>
+            </select>
+          </label>
+          <label>Private Invite Code<input type="password" id="adminInviteCode" required placeholder="Invite code" /></label>
+          <label>Password
+            <div class="password-wrap"><input type="password" id="adminPassword" required minlength="6" placeholder="Minimum 6 characters" /><button type="button" class="password-toggle" data-toggle-password="adminPassword">Show</button></div>
+          </label>
+          <label>Confirm Password
+            <div class="password-wrap"><input type="password" id="adminConfirmPassword" required minlength="6" placeholder="Retype password" /><button type="button" class="password-toggle" data-toggle-password="adminConfirmPassword">Show</button></div>
+          </label>
+          <button class="btn primary" type="submit">Create Admin Account</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script type="module" src="admin-signup.js"></script>
+</body>
+</html>

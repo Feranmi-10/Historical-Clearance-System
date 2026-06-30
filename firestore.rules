@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function hasProfile() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      return hasProfile()
+        && myProfile().data.role == "admin";
+    }
+
+    match /users/{userId} {
+      // Student/private admin can create their own profile after Firebase Auth signup.
+      allow create: if isOwner(userId);
+
+      // Admins can view student records. Students can view only their own profile.
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Admins update clearance status after approvals.
+      allow update: if isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    match /payments/{paymentId} {
+      // Students can read their own payment submissions.
+      // Admins can read payment submissions; the app filters by department.
+      allow read: if signedIn()
+        && (
+          resource.data.studentId == request.auth.uid ||
+          isAdmin()
+        );
+
+      // Student creates their own proof-of-payment record.
+      allow create: if signedIn()
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.status == "Pending";
+
+      // Admin approves/rejects payment records.
+      allow update: if isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    match /certificates/{certificateId} {
+      // QR verification page needs public read for one certificate document.
+      allow get: if true;
+
+      // Only admins can list certificates.
+      allow list: if isAdmin();
+
+      // Cleared student can create/update their own certificate record.
+      allow create, update: if signedIn()
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.clearanceStatus == "Cleared"
+        && request.resource.data.status == "Valid"
+        && hasProfile()
+        && myProfile().data.clearanceStatus == "Cleared";
+
+      allow delete: if isAdmin();
+    }
+
+    match /bills/{billId} {
+      // Old collection from the earlier bill version.
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+  }
+}
